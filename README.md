@@ -2,9 +2,12 @@
 
 **See what happens inside a language model when it writes the next word.** Change one thing, and watch the work change.
 
-![Two ways to write the next word, side by side. Rebuilding the past: 10 blocks built this step. Keeping finished work: 1 block built, 9 taken from the shelf. So far, 40 blocks against 10.](docs/images/keep-or-rebuild.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/keep-or-rebuild.png">
+  <img alt="Two ways to write the next word, side by side, over six words. Rebuilding the past builds every block again each time: 51 blocks. Keeping finished work builds one new block at a time and takes the rest from a shelf: 11 blocks." src="docs/images/keep-or-rebuild.webp">
+</picture>
 
-Same model, same sentence, same answer. On the left it works everything out again for each new word. On the right it keeps what it already worked out. That shelf is called a **KV cache**, and it's why chatbots don't slow to a crawl on long answers.
+Same model, same sentence, same answer, and 51 blocks of work against 11. On the left it works everything out again for each new word. On the right it keeps what it already worked out. That shelf is called a **KV cache**, and it's why chatbots don't slow to a crawl on long answers.
 
 ## Three small experiments
 
