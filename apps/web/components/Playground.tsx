@@ -45,12 +45,10 @@ export function Playground({ initialTrace }: { initialTrace: InferTabTrace }) {
     return modeTrace.generatedTokens.slice(0, stepIndex + 1);
   }, [modeTrace, stepIndex]);
 
-  const workRepeated = useMemo(() => {
-    if (stepIndex < 0) return 0;
-    return modeTrace.steps
+  const builtSoFar = (id: ModeId) =>
+    trace.modes[id].steps
       .slice(0, stepIndex + 1)
       .reduce((sum, item) => sum + item.kvRowsProjected, 0);
-  }, [modeTrace, stepIndex]);
 
   const naiveSeries = naiveProjectedSeries(
     trace.promptTokens.length,
@@ -275,7 +273,16 @@ export function Playground({ initialTrace }: { initialTrace: InferTabTrace }) {
 
           {depth === "learn" && (
             <p className="live-count" data-depth="learn">
-              Work done again this walk: <b>{workRepeated}</b>
+              {showBoth ? (
+                <>
+                  Blocks built so far: <b>{builtSoFar("naive")}</b> rebuilding,{" "}
+                  <b>{builtSoFar("cached")}</b> keeping
+                </>
+              ) : (
+                <>
+                  Blocks built so far: <b>{builtSoFar(mode)}</b>
+                </>
+              )}
             </p>
           )}
 
@@ -474,6 +481,7 @@ function BothView({
           <div key={id} className={`stage ${id === "cached" ? "cached" : "naive"}`}>
             <h3>{id === "naive" ? LEARN_01.rebuild : LEARN_01.keep}</h3>
             <div className="panel workshop">
+              <h4>{step ? `Built this step: ${step.newlyComputed.length}` : "Built this step"}</h4>
               <div className="chip-row">
                 {step?.newlyComputed.map((block) => (
                   <TokenChip
@@ -485,6 +493,7 @@ function BothView({
               </div>
             </div>
             <div className="panel shelf">
+              <h4>{id === "naive" ? "Nothing is kept" : step ? `Taken from the shelf: ${step.reused.length}` : "Taken from the shelf"}</h4>
               <div className="chip-row">
                 {step?.reused.map((block) => (
                   <TokenChip

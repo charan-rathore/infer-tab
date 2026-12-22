@@ -877,6 +877,29 @@ summary:focus-visible {
   .both {
     grid-template-columns: 1fr 1fr;
   }
+
+  .both > .empty-note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Side by side, each way of working is one column: bench above, shelf below. */
+.both .stage {
+  grid-template-columns: 1fr;
+  align-content: start;
+  margin-bottom: 0;
+}
+
+.both h3,
+.both h4 {
+  margin: 0;
+}
+
+.both h4 {
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink-soft);
 }
 
 .compare-end {
@@ -1005,4 +1028,13 @@ summary:focus-visible {
   background: var(--rebuild-soft);
   border-radius: 10px;
   padding: 8px 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

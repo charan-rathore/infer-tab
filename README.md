@@ -1,76 +1,39 @@
 # InferTab
 
-Watch what happens **inside** language-model inference - then change one mechanism and see the difference.
+**See what happens inside a language model when it writes the next word.** Change one thing, and watch the work change.
 
-InferTab is not a chat UI, not a metrics dashboard, and not a wrapper around vLLM. It is a sequence of small, from-scratch experiments:
+![Two ways to write the next word, side by side. Rebuilding the past: 10 blocks built this step. Keeping finished work: 1 block built, 9 taken from the shelf. So far, 40 blocks against 10.](docs/images/keep-or-rebuild.png)
 
-**build a mechanism → let it fail → measure the bottleneck → visualize the reason → add the optimization → compare.**
+Same model, same sentence, same answer. On the left it works everything out again for each new word. On the right it keeps what it already worked out. That shelf is called a **KV cache**, and it's why chatbots don't slow to a crawl on long answers.
 
-Phase 0 answers: **why does a KV cache exist?**  
-Phase 1 answers: **why are prefill and decode different jobs?**  
-Phase 2 answers: **why can an inference step do relatively little new arithmetic and still be slow?**
+## Three small experiments
 
-## What you can do today
+| | The question | What you do |
+|---|---|---|
+| 1 | [Why keep a cache at all?](docs/inference/why-kv-cache.md) | Rebuild the past, then keep it, and count the difference |
+| 2 | [Why are reading and writing different jobs?](docs/inference/prefill-vs-decode.md) | Click a word and see which earlier words it may look at |
+| 3 | [Why can a step do little math and still be slow?](docs/inference/arithmetic-vs-memory.md) | Change the length and watch the math pile and the data pile |
 
-1. Run a tiny autoregressive attention experiment in Python (no GPU, no downloads).
-2. Compare **naive decoding** (recompute every past key/value) with **cached decoding** (store and reuse them).
-3. Then split one generation into **prefill** (read the prompt together) and **decode** (one new query, long shelf).
-4. Then count **attention arithmetic** and **logical tensor bytes** as two currencies, and only afterwards form their ratio.
-5. Open a playful web view that replays the recorded trace.
+Each one is written from scratch in Python and saves what it did to a file. The page replays that file, so the numbers come from a real run. Both ways must give the same words and the same raw scores, and a test checks it.
 
-```
-experiment  →  trace.json  →  visualization
-```
+## Run it
 
-The web app never owns the inference math. Python writes a JSON trace. The UI only reads it.
-
-## Quick start
-
-You need Python 3.9+, PyTorch (CPU), Node 18+, and about 8 GB of RAM. Nothing is downloaded at runtime.
+Needs Python 3.9+ with PyTorch, and Node 18+. No GPU and no model downloads.
 
 ```bash
-# 1. Run the experiment and write a fresh trace
+cd apps/web && npm install && npm run dev     # http://localhost:3000
+
 cd experiments/01-why-kv-cache
 python3 run.py --prompt "the cat sat on the mat" --max-new-tokens 6
-
-# 2. Check that naive and cached paths agree, and that the trace is valid
 python3 -m pytest -q
-
-# 3. Open the visual comparison
-cd ../../apps/web
-npm install
-npm run dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000). The journey is 01 Repeating work, 02 Read vs write, 03 Math vs data. Each page has Learn, Inspect, and Prove. How we know the numbers is behind `How do we know?`, not on the first screen.
+## What it doesn't show
 
-See [docs/inference/scaling-book.md](docs/inference/scaling-book.md) for how these map to the Scaling Book.
+The model here is a toy, 16 numbers wide. It shows which work repeats, not how fast a real model runs. [How the numbers are counted](docs/inference/educational-measurements.md).
 
-Typing a custom sentence calls a local Python process (no cloud). If Python is unavailable, the UI falls back to the committed sample trace.
+## More
 
-## Repository map
-
-| Path | Role |
-| --- | --- |
-| `experiments/01-why-kv-cache/` | Why a KV cache exists. |
-| `experiments/02-prefill-vs-decode/` | Why prefill and decode have different shapes. |
-| `experiments/03-arithmetic-vs-memory/` | Why little new arithmetic can still be slow. |
-| `packages/trace-schema/` | Shared JSON shape for every future experiment. |
-| `apps/web/` | Next.js visualizer. Consumes traces only. |
-| `docs/git/` | How Git actually moves state (working tree → index → objects → remote). |
-| `docs/inference/` | What this experiment teaches, and what it does **not** prove. |
-| `research/` | Papers we may explore later. Nothing here is implemented yet. |
-
-## Educational measurements vs production inference
-
-This repo records wall-clock time and **K/V row counts** on a **16-dimensional toy model**, and later **symbolic attention FLOPs** plus **logical tensor bytes**. That is enough to see *which K/V work is repeated* and *how much math we get per byte we need available*. It is **not** a claim about production LLM speed.
-
-Production KV caches matter because real models have thousands of dimensions, thousands of tokens, and are limited by GPU memory bandwidth - not because a laptop timer said so. See [docs/inference/educational-measurements.md](docs/inference/educational-measurements.md).
-
-## What is deliberately not here yet
-
-Roofline plots, KV eviction, compression, PagedAttention, prefix caching, quantization, speculative decoding, batching, scheduling, and distributed inference. Those are later phases. The research log in `research/papers.md` only records directions.
-
-## License
-
-MIT. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- [Repository map and what comes next](docs/repository-map.md)
+- [How this lines up with the Scaling Book](docs/inference/scaling-book.md)
+- [Contributing](CONTRIBUTING.md) · MIT licence

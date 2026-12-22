@@ -23,9 +23,9 @@ describe("experiment 01 playground", () => {
     const { container } = renderOne();
     fireEvent.click(within(container).getByRole("button", { name: /Every old block walks back/i }));
     fireEvent.click(within(container).getByRole("button", { name: "Next token" }));
-    expect(within(container).getByText(/Work done again this walk/)).toHaveTextContent("6");
+    expect(within(container).getByText(/Blocks built so far/)).toHaveTextContent("6");
     fireEvent.click(within(container).getByRole("button", { name: "Next token" }));
-    expect(within(container).getByText(/Work done again this walk/)).toHaveTextContent("13");
+    expect(within(container).getByText(/Blocks built so far/)).toHaveTextContent("13");
   });
 
   it("rapid next clicks do not skip past the last step", () => {
